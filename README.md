@@ -11,6 +11,7 @@
 - ✅ **无商业化**: 数据源均为非营利性评测平台，无厂商投放
 - ✅ **全自动**: 每周一上午 9:00 自动运行，无需人工干预
 - ✅ **可追溯**: 保存历史数据，支持趋势分析
+- ✅ **可配置**: 通过 YAML 配置文件灵活控制监控的数据源
 
 ## 📊 监控的数据源
 
@@ -31,6 +32,17 @@ cd llm-leaderboard-monitor
 
 # 安装依赖
 pip install -r requirements.txt
+```
+
+### 配置
+
+```bash
+# 复制示例配置文件（如果 config.yaml 不存在）
+cp config.example.yaml config.yaml
+
+# 编辑配置文件（可选）
+# 通过修改 config.yaml 来控制监控哪些测评网站
+vim config.yaml
 ```
 
 ### 手动运行
@@ -64,6 +76,44 @@ crontab -e
 - **Markdown 报告**: `LLM_Leaderboard_Weekly_YYYYMMDD.md`
 - **JSON 数据**: `LLM_Leaderboard_Weekly_YYYYMMDD.json`
 
+## ⚙️ 配置说明
+
+通过修改 `config.yaml` 文件，你可以灵活控制：
+
+### 1. 启用/禁用数据源
+
+```yaml
+sources:
+  livebench:
+    enabled: true      # true=启用, false=禁用
+  
+  lmsys_arena:
+    enabled: true
+  
+  papers_with_code:
+    enabled: true
+    tasks:
+      - name: "language-modelling"
+        enabled: true   # 可单独控制每个任务
+```
+
+### 2. 调整全局设置
+
+```yaml
+global:
+  schedule_day: 1        # 每周几运行（1=周一）
+  schedule_time: "09:00" # 运行时间
+  top_n: 10              # 获取 Top N 模型
+  timeout: 30            # 请求超时时间
+  headless: true         # 是否使用无头浏览器
+```
+
+### 3. 添加新的数据源
+
+在 `config.yaml` 的 `sources` 部分添加新的配置，然后在 `llm_leaderboard_monitor.py` 中添加对应的爬取函数。
+
+完整的配置示例请查看 `config.example.yaml`。
+
 ## 🛠️ 系统要求
 
 - Python 3.8+
@@ -75,6 +125,8 @@ crontab -e
 ```
 .
 ├── llm_leaderboard_monitor.py    # 主程序
+├── config.yaml                    # 配置文件（控制监控哪些网站）
+├── config.example.yaml           # 配置文件示例
 ├── requirements.txt               # Python 依赖
 ├── install.sh                     # 快速安装脚本
 ├── com.llm.monitor.plist         # macOS 定时任务配置
