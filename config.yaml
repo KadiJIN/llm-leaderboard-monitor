@@ -1,0 +1,164 @@
+# LLM Leaderboard Monitor 配置文件
+# 通过修改此文件来控制监控哪些测评网站
+
+# 全局设置
+global:
+  # 报告生成时间（每周几，1=周一，7=周日）
+  schedule_day: 1
+  # 报告生成时间（小时:分钟）
+  schedule_time: "09:00"
+  # 报告保存目录
+  output_dir: "llm_leaderboard_reports"
+  # 是否保存 JSON 原始数据
+  save_json: true
+  # 是否保存 Markdown 报告
+  save_markdown: true
+  # 获取 Top N 模型
+  top_n: 10
+  # 请求超时时间（秒）
+  timeout: 30
+  # 重试次数
+  retry_count: 3
+  # 浏览器无头模式（true=不显示浏览器窗口）
+  headless: true
+
+# 监控的测评网站列表
+# enabled: true 表示启用，false 表示禁用
+sources:
+  livebench:
+    name: "LiveBench"
+    enabled: true
+    url: "https://livebench.ai/"
+    description: "ICLR 2025 Spotlight 论文项目，无污染基准测试"
+    operator: "ICLR 2025"
+    method: "客观题测试"
+    # 网页选择器配置（用于爬取）
+    selectors:
+      table: "table"
+      row: "tr"
+      cell: "td"
+    # 评分维度
+    metrics:
+      - "overall"
+      - "reasoning"
+      - "coding"
+      - "mathematics"
+      - "data_analysis"
+      - "language"
+      - "instruction_following"
+
+  lmsys_arena:
+    name: "LMSYS Arena"
+    enabled: true
+    url: "https://arena.lmsys.org/"
+    description: "UCSD LMSYS Org 运营，Elo 评级系统，众包式评测"
+    operator: "UCSD LMSYS Org"
+    method: "众包投票 (Elo)"
+    selectors:
+      table: "table.leaderboard-table"
+      row: "tr"
+      cell: "td"
+    metrics:
+      - "elo_score"
+      - "votes"
+
+  papers_with_code:
+    name: "Papers With Code"
+    enabled: true
+    url: "https://paperswithcode.com/"
+    description: "学术论文与代码榜单，涵盖多个 NLP 任务 benchmark"
+    operator: "社区维护"
+    method: "学术论文 benchmark"
+    # 要监控的具体任务
+    tasks:
+      - name: "language-modelling"
+        url: "https://paperswithcode.com/sota/language-modelling"
+        enabled: true
+      - name: "question-answering"
+        url: "https://paperswithcode.com/sota/question-answering-on-squad"
+        enabled: false
+      - name: "machine-translation"
+        url: "https://paperswithcode.com/sota/machine-translation-on-wmt2014-english-german"
+        enabled: false
+    selectors:
+      table: "table"
+      row: "tr"
+      cell: "td"
+    metrics:
+      - "score"
+      - "paper"
+
+  # 以下是其他可选的权威榜单（默认禁用，可按需启用）
+
+  opencompass:
+    name: "OpenCompass 司南"
+    enabled: false
+    url: "https://rank.opencompass.org.cn/home"
+    description: "上海人工智能实验室推出的权威大模型评测平台"
+    operator: "上海人工智能实验室"
+    method: "多维度综合评测"
+    selectors:
+      table: ".leaderboard-table"
+      row: "tr"
+      cell: "td"
+    metrics:
+      - "overall"
+
+  huggingface_openllm:
+    name: "Hugging Face Open LLM Leaderboard"
+    enabled: false
+    url: "https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard"
+    description: "Hugging Face 开源社区维护的 LLM 榜单"
+    operator: "Hugging Face"
+    method: "开源社区评测"
+    selectors:
+      table: "table"
+      row: "tr"
+      cell: "td"
+    metrics:
+      - "average"
+      - "arc"
+      - "hellaswag"
+      - "mmlu"
+      - "truthfulqa"
+
+# 报告模板配置
+report:
+  # 报告标题
+  title: "LLM 权威榜单周报"
+  # 报告语言（zh=中文，en=英文）
+  language: "zh"
+  # 包含的章节
+  sections:
+    - "summary"      # 数据概览
+    - "rankings"     # 排名详情
+    - "trends"       # 趋势分析（需要历史数据）
+    - "insights"     # 洞察总结
+  # 表格样式
+  table_style: "markdown"
+
+# 通知配置（可选）
+notifications:
+  # 报告生成后是否打印到控制台
+  console: true
+  # 是否保存到文件
+  file: true
+  # 邮件通知（需要配置 SMTP）
+  email:
+    enabled: false
+    smtp_server: ""
+    smtp_port: 587
+    username: ""
+    password: ""
+    to_address: ""
+  # Slack 通知（需要配置 webhook）
+  slack:
+    enabled: false
+    webhook_url: ""
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "llm_leaderboard_monitor.log"
+  max_size: "10MB"
+  backup_count: 5
